@@ -11,36 +11,6 @@ export const AUTHORITATIVE_CATALOG = {
       'eb-platinum-chair': { name: 'EB PLATINUM CHAIR', price: 1999 },
       'eb-diamond-sofa': { name: 'EB DIAMOND SOFA', price: 8999 }
     }
-  },
-  'mrl-test-1rs': {
-    title: 'MRL LIVE TEST SHOW (₹1)',
-    tickets: {
-      'test-pass': { name: 'TEST PASS', price: 1 }
-    }
-  },
-  'mrl-live-2026': {
-    title: 'MRL LIVE EXPERIENCE',
-    tickets: {
-      'standard': { name: 'STANDARD', price: 999 },
-      'vip': { name: 'VIP', price: 1999 },
-      'vvip': { name: 'VVIP', price: 3499 }
-    }
-  },
-  'corp-exp-2026': {
-    title: 'CORPORATE EXPERIENCE NIGHT',
-    tickets: {
-      'standard': { name: 'STANDARD', price: 1499 },
-      'vip': { name: 'VIP', price: 2999 },
-      'vvip': { name: 'VVIP', price: 4999 }
-    }
-  },
-  'grand-stage-2026': {
-    title: 'THE GRAND STAGE',
-    tickets: {
-      'standard': { name: 'STANDARD', price: 799 },
-      'vip': { name: 'VIP', price: 1599 },
-      'vvip': { name: 'VVIP', price: 2499 }
-    }
   }
 };
 
