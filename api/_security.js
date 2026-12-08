@@ -3,6 +3,15 @@ import { supabaseAdmin } from './_supabase.js';
 // Authoritative Server-Side Catalog of Events & Ticket Prices (Fallback for static/demo events)
 // Dynamic events created in /admin are fetched directly from Supabase.
 export const AUTHORITATIVE_CATALOG = {
+  'retro-rewind-aditya-narayan-2026': {
+    title: 'RETRO REWIND - ADITYA NARAYAN LIVE',
+    tickets: {
+      'eb-silver-chair': { name: 'EB SILVER CHAIR', price: 999 },
+      'eb-gold-chair': { name: 'EB GOLD CHAIR', price: 1499 },
+      'eb-platinum-chair': { name: 'EB PLATINUM CHAIR', price: 1999 },
+      'eb-diamond-sofa': { name: 'EB DIAMOND SOFA', price: 8999 }
+    }
+  },
   'mrl-test-1rs': {
     title: 'MRL LIVE TEST SHOW (₹1)',
     tickets: {

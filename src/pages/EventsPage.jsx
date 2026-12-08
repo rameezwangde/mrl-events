@@ -6,6 +6,31 @@ import { fetchLiveEvents } from '../lib/supabase';
 
 export const dummyEvents = [
   {
+    id: 'retro-rewind-aditya-narayan-2026',
+    title: 'RETRO REWIND - ADITYA NARAYAN LIVE',
+    date: 'Saturday, 6 February 2026',
+    time: '7:00 PM',
+    venue: 'Mega Lawn, Rajpath Club, Ahmedabad',
+    price: 999,
+    image: '/assets/live-performance.png',
+    sellingFast: true,
+    description: 'Step into a night of timeless melodies and pure nostalgia at Retro Rewind ft. Aditya Narayan, a live tribute to the iconic Bollywood music of the \'60s, \'70s, \'80s and \'90s.',
+    about: 'Aditya Narayan brings the golden era of Bollywood to the stage with evergreen classics that have defined generations. From soulful melodies and romantic favourites to disco anthems and high-energy retro hits, the concert brings together the songs you grew up humming and the tracks that still get you dancing. Join hundreds of music lovers for an evening of singing along, dancing and reliving the memories behind your favourite songs.',
+    information: [
+      'Gates open at 6:00 PM | Duration: 2:30 Hours',
+      'Age limit: Above 5 years | Language: Hindi',
+      'Seating: First Come First Serve Basis',
+      'Parking available at venue (Chargeable)',
+      'Re-entry & late entry allowed'
+    ],
+    tickets: [
+      { id: 'eb-silver-chair', name: 'EB SILVER CHAIR', price: 999, benefits: ['Grant Entry for 1', 'Chair', 'General Area', 'Inclusive of GST'], available: true },
+      { id: 'eb-gold-chair', name: 'EB GOLD CHAIR', price: 1499, benefits: ['Grant Entry for 1', 'Chair', 'Middle Area', 'Inclusive of GST'], available: true },
+      { id: 'eb-platinum-chair', name: 'EB PLATINUM CHAIR', price: 1999, benefits: ['Grant Entry for 1', 'Chair', 'Platinum Area for Seating', 'Inclusive of GST'], available: true },
+      { id: 'eb-diamond-sofa', name: 'EB DIAMOND SOFA', price: 8999, benefits: ['Grant Entry for 3', 'Sofa For 3 Person', 'VIP Area for Seating', 'Inclusive of GST'], available: true }
+    ]
+  },
+  {
     id: 'mrl-test-1rs',
     title: 'MRL LIVE TEST SHOW (₹1)',
     date: '31 October 2026',
