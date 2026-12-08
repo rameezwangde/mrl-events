@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { useBooking } from '../context/BookingContext';
 import { dummyEvents } from './EventsPage';
+import { fetchLiveEventById } from '../lib/supabase';
 
 export default function BookingFlow() {
   const { eventId } = useParams();
@@ -26,7 +27,13 @@ export default function BookingFlow() {
       if (event) {
         setSelectedEvent(event);
       } else {
-        navigate('/events');
+        fetchLiveEventById(eventId).then((live) => {
+          if (live) {
+            setSelectedEvent(live);
+          } else {
+            navigate('/events');
+          }
+        });
       }
     }
   }, [eventId, selectedEvent, setSelectedEvent, navigate]);

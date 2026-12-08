@@ -1,5 +1,7 @@
-// Authoritative Server-Side Catalog of Events & Ticket Prices
-// The client CANNOT dictate ticket prices. Prices are strictly looked up and calculated here.
+import { supabaseAdmin } from './_supabase.js';
+
+// Authoritative Server-Side Catalog of Events & Ticket Prices (Fallback for static/demo events)
+// Dynamic events created in /admin are fetched directly from Supabase.
 export const AUTHORITATIVE_CATALOG = {
   'mrl-test-1rs': {
     title: 'MRL LIVE TEST SHOW (₹1)',
@@ -35,18 +37,47 @@ export const AUTHORITATIVE_CATALOG = {
 
 /**
  * Calculates authoritative server-side amount based on eventId and selected ticket items.
+ * Queries Supabase first for dynamic admin-managed events, then falls back to static catalog.
  * @param {string} eventId
  * @param {Array<{id: string, quantity: number}>} items
- * @returns {{ valid: boolean, amountInRupees: number, error?: string }}
+ * @returns {Promise<{ valid: boolean, amountInRupees: number, error?: string }>}
  */
-export function calculateAuthoritativeAmount(eventId, items) {
+export async function calculateAuthoritativeAmount(eventId, items) {
   if (!eventId || typeof eventId !== 'string') {
     return { valid: false, amountInRupees: 0, error: 'Invalid event ID' };
   }
 
-  const event = AUTHORITATIVE_CATALOG[eventId.trim()];
-  if (!event) {
-    return { valid: false, amountInRupees: 0, error: 'Unknown event' };
+  const cleanEventId = eventId.trim();
+  let ticketMap = null;
+
+  // 1. Try authoritative Supabase lookup
+  if (supabaseAdmin) {
+    const { data: eventRow, error: eventErr } = await supabaseAdmin
+      .from('events')
+      .select('id, is_active, ticket_tiers(id, price, available)')
+      .eq('id', cleanEventId)
+      .maybeSingle();
+
+    if (!eventErr && eventRow) {
+      if (!eventRow.is_active) {
+        return { valid: false, amountInRupees: 0, error: 'Event is no longer active' };
+      }
+      ticketMap = {};
+      for (const tier of eventRow.ticket_tiers || []) {
+        if (tier.available !== false) {
+          ticketMap[tier.id] = { price: Number(tier.price) };
+        }
+      }
+    }
+  }
+
+  // 2. Fallback to static catalog if not found in Supabase
+  if (!ticketMap) {
+    const fallbackEvent = AUTHORITATIVE_CATALOG[cleanEventId];
+    if (!fallbackEvent) {
+      return { valid: false, amountInRupees: 0, error: 'Unknown event' };
+    }
+    ticketMap = fallbackEvent.tickets;
   }
 
   if (!Array.isArray(items) || items.length === 0) {
@@ -68,9 +99,9 @@ export function calculateAuthoritativeAmount(eventId, items) {
 
     if (qty === 0) continue;
 
-    const ticketConfig = event.tickets[item.id.trim()];
+    const ticketConfig = ticketMap[item.id.trim()];
     if (!ticketConfig) {
-      return { valid: false, amountInRupees: 0, error: `Invalid ticket tier: ${item.id}` };
+      return { valid: false, amountInRupees: 0, error: `Invalid or unavailable ticket tier: ${item.id}` };
     }
 
     total += ticketConfig.price * qty;

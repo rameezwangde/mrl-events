@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ArrowUpRight, ArrowRight, Calendar, MapPin, Clock } from 'lucide-react';
+import { fetchLiveEvents } from '../lib/supabase';
 
 export const dummyEvents = [
   {
@@ -78,8 +79,20 @@ export const dummyEvents = [
 
 export default function EventsPage() {
   const navigate = useNavigate();
-  const featured = dummyEvents[0];
-  const others = dummyEvents.slice(1);
+  const [events, setEvents] = useState(dummyEvents);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchLiveEvents().then((live) => {
+      if (mounted && live && live.length > 0) {
+        setEvents(live);
+      }
+    });
+    return () => { mounted = false; };
+  }, []);
+
+  const featured = events[0];
+  const others = events.slice(1);
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--beige)' }}>

@@ -268,6 +268,7 @@ function Footer() {
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { BookingProvider } from './context/BookingContext';
+import AdminPage from './pages/AdminPage';
 import EventsPage from './pages/EventsPage';
 import EventDetails from './pages/EventDetails';
 import BookingFlow from './pages/BookingFlow';
@@ -324,6 +325,7 @@ export default function App() {
             <Route path="/book/:eventId" element={<BookingFlow />} />
             <Route path="/booking-success" element={<BookingSuccess />} />
             <Route path="/ticket" element={<DigitalTicket />} />
+            <Route path="/admin" element={<AdminPage />} />
             {/* Policy & Compliance Routes */}
             <Route path="/terms" element={<TermsPage />} />
             <Route path="/terms-and-conditions" element={<TermsPage />} />

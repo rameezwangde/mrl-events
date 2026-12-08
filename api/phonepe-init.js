@@ -66,8 +66,8 @@ export default async function handler(req, res) {
     }
 
     // 6. AUTHORITATIVE BACKEND AMOUNT CALCULATION (CRITICAL)
-    // Never trust frontend `amount` parameter! Calculate strictly from server catalog.
-    const priceCalculation = calculateAuthoritativeAmount(eventId, tickets);
+    // Never trust frontend `amount` parameter! Calculate strictly from server catalog / Supabase.
+    const priceCalculation = await calculateAuthoritativeAmount(eventId, tickets);
     if (!priceCalculation.valid) {
       return res.status(400).json({ success: false, message: priceCalculation.error || 'Price calculation failed' });
     }

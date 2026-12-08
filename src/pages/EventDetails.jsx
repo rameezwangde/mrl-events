@@ -1,20 +1,45 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Calendar, MapPin, Clock, Info, CheckCircle2 } from 'lucide-react';
 import { dummyEvents } from './EventsPage';
 import { useBooking } from '../context/BookingContext';
+import { fetchLiveEventById } from '../lib/supabase';
 
 export default function EventDetails() {
   const { eventId } = useParams();
   const navigate = useNavigate();
   const { setSelectedEvent } = useBooking();
   
-  const event = dummyEvents.find(e => e.id === eventId);
+  const [event, setEvent] = useState(() => dummyEvents.find(e => e.id === eventId) || null);
+  const [loading, setLoading] = useState(!event);
   
   useEffect(() => {
     window.scrollTo(0, 0);
+    let mounted = true;
+    const localMatch = dummyEvents.find(e => e.id === eventId);
+    if (localMatch) {
+      setEvent(localMatch);
+      setLoading(false);
+    } else {
+      setLoading(true);
+      fetchLiveEventById(eventId).then((live) => {
+        if (mounted) {
+          setEvent(live || null);
+          setLoading(false);
+        }
+      });
+    }
+    return () => { mounted = false; };
   }, [eventId]);
+
+  if (loading) {
+    return (
+      <div style={{ paddingTop: '180px', paddingBottom: '100px', minHeight: '100vh', textAlign: 'center', background: 'var(--beige)' }}>
+        <p style={{ fontSize: '16px', color: 'var(--charcoal-muted)' }}>Loading event details...</p>
+      </div>
+    );
+  }
 
   if (!event) {
     return (
