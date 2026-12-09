@@ -11,6 +11,12 @@ export const AUTHORITATIVE_CATALOG = {
       'eb-platinum-chair': { name: 'EB PLATINUM CHAIR', price: 1999 },
       'eb-diamond-sofa': { name: 'EB DIAMOND SOFA', price: 8999 }
     }
+  },
+  'mrl-test-1rs': {
+    title: 'MRL LIVE TEST SHOW (₹1)',
+    tickets: {
+      'test-pass': { name: 'TEST PASS', price: 1 }
+    }
   }
 };
 
