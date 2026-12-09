@@ -20,9 +20,10 @@ export default function BookingFlow() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Load event if missing
+  // Load event if missing or if URL eventId changed
   useEffect(() => {
-    if (!selectedEvent && eventId) {
+    if (eventId && (!selectedEvent || selectedEvent.id !== eventId)) {
+      setSelectedTickets([]);
       const event = dummyEvents.find(e => e.id === eventId);
       if (event) {
         setSelectedEvent(event);
@@ -36,7 +37,7 @@ export default function BookingFlow() {
         });
       }
     }
-  }, [eventId, selectedEvent, setSelectedEvent, navigate]);
+  }, [eventId, selectedEvent, setSelectedEvent, setSelectedTickets, navigate]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
