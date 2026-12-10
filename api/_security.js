@@ -148,20 +148,52 @@ const VALID_TRANSITIONS = {
 const orderRegistry = globalThis.__MRL_ORDER_REGISTRY__ || new Map();
 globalThis.__MRL_ORDER_REGISTRY__ = orderRegistry;
 
-export function registerOrder(transactionId, orderData) {
-  orderRegistry.set(transactionId, {
+export async function registerOrder(transactionId, orderData) {
+  const record = {
     ...orderData,
     status: ORDER_STATES.CREATED,
     createdAt: Date.now()
-  });
+  };
+  orderRegistry.set(transactionId, record);
+
+  if (supabaseAdmin) {
+    await supabaseAdmin.from('orders').upsert({
+      transaction_id: transactionId,
+      event_id: orderData.eventId,
+      amount_in_rupees: orderData.amountInRupees,
+      customer_mobile: orderData.mobile || null,
+      customer_email: orderData.email || null,
+      status: ORDER_STATES.CREATED,
+      phonepe_order_id: orderData.phonePeOrderId || null
+    });
+  }
 }
 
-export function getRegisteredOrder(transactionId) {
+export async function getRegisteredOrder(transactionId) {
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin
+      .from('orders')
+      .select('*')
+      .eq('transaction_id', transactionId)
+      .maybeSingle();
+
+    if (!error && data) {
+      return {
+        eventId: data.event_id,
+        amountInRupees: Number(data.amount_in_rupees),
+        mobile: data.customer_mobile,
+        email: data.customer_email,
+        status: data.status,
+        phonePeOrderId: data.phonepe_order_id,
+        createdAt: new Date(data.created_at).getTime()
+      };
+    }
+  }
   return orderRegistry.get(transactionId) || null;
 }
 
-export function transitionOrderStatus(transactionId, nextState, metadata = {}) {
-  const existing = orderRegistry.get(transactionId);
+export async function transitionOrderStatus(transactionId, nextState, metadata = {}) {
+  const existing = await getRegisteredOrder(transactionId);
   if (!existing) {
     return { success: false, error: 'Order not found' };
   }
@@ -188,6 +220,18 @@ export function transitionOrderStatus(transactionId, nextState, metadata = {}) {
     status: nextState,
     updatedAt: Date.now()
   });
+
+  if (supabaseAdmin) {
+    await supabaseAdmin
+      .from('orders')
+      .update({
+        status: nextState,
+        phonepe_order_id: metadata.phonePeOrderId || existing.phonePeOrderId || null,
+        verified_at: metadata.verifiedAt ? new Date(metadata.verifiedAt).toISOString() : null,
+        updated_at: new Date().toISOString()
+      })
+      .eq('transaction_id', transactionId);
+  }
 
   return { success: true, state: nextState };
 }

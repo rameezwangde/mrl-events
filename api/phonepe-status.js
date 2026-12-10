@@ -77,12 +77,12 @@ export default async function handler(req, res) {
     const statusData = await statusResponse.json();
 
     // 3. Compare with registered order amount to prevent tampering
-    const registered = getRegisteredOrder(transactionId);
+    const registered = await getRegisteredOrder(transactionId);
     if (registered && statusData.amount) {
       const expectedPaise = Math.round(registered.amountInRupees * 100);
       if (statusData.amount !== expectedPaise) {
         // Amount mismatch detected! Fraud alert
-        transitionOrderStatus(transactionId, ORDER_STATES.FRAUD_DETECTED, { reason: 'AMOUNT_MISMATCH' });
+        await transitionOrderStatus(transactionId, ORDER_STATES.FRAUD_DETECTED, { reason: 'AMOUNT_MISMATCH' });
         logPaymentEvent('error', 'PAYMENT_AMOUNT_FRAUD_DETECTED', {
           transactionId,
           status: ORDER_STATES.FRAUD_DETECTED,
@@ -99,13 +99,13 @@ export default async function handler(req, res) {
     });
 
     if (statusData.state === 'COMPLETED') {
-      transitionOrderStatus(transactionId, ORDER_STATES.PAID);
+      await transitionOrderStatus(transactionId, ORDER_STATES.PAID);
       return res.redirect(302, `${origin}/booking-success?bookingId=${encodeURIComponent(transactionId)}&status=SUCCESS`);
     } else if (statusData.state === 'PENDING') {
-      transitionOrderStatus(transactionId, ORDER_STATES.PAYMENT_PENDING);
+      await transitionOrderStatus(transactionId, ORDER_STATES.PAYMENT_PENDING);
       return res.redirect(302, `${origin}/booking-success?bookingId=${encodeURIComponent(transactionId)}&status=PENDING`);
     } else {
-      transitionOrderStatus(transactionId, ORDER_STATES.FAILED);
+      await transitionOrderStatus(transactionId, ORDER_STATES.FAILED);
       return res.redirect(302, `${origin}/events?paymentError=${encodeURIComponent(statusData.state || 'Payment Failed')}`);
     }
   } catch (error) {

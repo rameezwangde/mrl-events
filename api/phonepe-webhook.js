@@ -111,7 +111,7 @@ export default async function handler(req, res) {
     }
 
     // 5. Compare with Stored Authoritative Order Record (Reconciliation)
-    const storedOrder = getRegisteredOrder(merchantOrderId);
+    const storedOrder = await getRegisteredOrder(merchantOrderId);
 
     if (storedOrder) {
       // 6. Idempotency Check: Protect against duplicate callbacks
@@ -130,7 +130,7 @@ export default async function handler(req, res) {
         const expectedPaise = Math.round(storedOrder.amountInRupees * 100);
         if (Number(reportedAmountPaise) !== expectedPaise) {
           // Amount mismatch - Possible tampering attempt
-          transitionOrderStatus(merchantOrderId, ORDER_STATES.FRAUD_DETECTED, { reason: 'AMOUNT_MISMATCH' });
+          await transitionOrderStatus(merchantOrderId, ORDER_STATES.FRAUD_DETECTED, { reason: 'AMOUNT_MISMATCH' });
           logPaymentEvent('error', 'WEBHOOK_AMOUNT_FRAUD_DETECTED', {
             transactionId: merchantOrderId,
             amount: Number(reportedAmountPaise) / 100
@@ -183,7 +183,7 @@ export default async function handler(req, res) {
           const verifyData = await verifyResponse.json();
 
           if (verifyData.state === 'COMPLETED') {
-            transitionOrderStatus(merchantOrderId, ORDER_STATES.PAID, {
+            await transitionOrderStatus(merchantOrderId, ORDER_STATES.PAID, {
               phonePeOrderId: verifyData.orderId || phonePeOrderId || null,
               verifiedAt: Date.now()
             });
@@ -195,7 +195,7 @@ export default async function handler(req, res) {
             });
           } else {
             const nextState = verifyData.state === 'FAILED' ? ORDER_STATES.FAILED : ORDER_STATES.PAYMENT_PENDING;
-            transitionOrderStatus(merchantOrderId, nextState);
+            await transitionOrderStatus(merchantOrderId, nextState);
 
             logPaymentEvent('warn', 'WEBHOOK_PAYMENT_UNCONFIRMED', {
               transactionId: merchantOrderId,

@@ -59,7 +59,7 @@ export default async function handler(req, res) {
     }
 
     // 5. Idempotency Check & Duplicate Transaction Prevention
-    const existingOrder = getRegisteredOrder(transactionId);
+    const existingOrder = await getRegisteredOrder(transactionId);
     if (existingOrder) {
       // Replay attack prevention: Don't allow reuse of the same transaction ID
       return res.status(409).json({ success: false, message: 'Transaction ID already initiated' });
@@ -151,7 +151,7 @@ export default async function handler(req, res) {
 
     if (checkoutData.redirectUrl) {
       // 11. Register authoritative order in internal registry with CREATED -> PAYMENT_PENDING transition
-      registerOrder(transactionId, {
+      await registerOrder(transactionId, {
         eventId,
         amountInRupees: authoritativeAmount,
         mobile,
@@ -161,7 +161,7 @@ export default async function handler(req, res) {
       });
 
       // Transition to PAYMENT_PENDING once checkout URL is created
-      transitionOrderStatus(transactionId, ORDER_STATES.PAYMENT_PENDING, {
+      await transitionOrderStatus(transactionId, ORDER_STATES.PAYMENT_PENDING, {
         phonePeOrderId: checkoutData.orderId || null
       });
 

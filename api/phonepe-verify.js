@@ -78,14 +78,14 @@ export default async function handler(req, res) {
     const statusData = await statusResponse.json();
 
     // 3. Reconcile with Authoritative Registry & Check for Amount Tampering
-    const registered = getRegisteredOrder(transactionId);
+    const registered = await getRegisteredOrder(transactionId);
     let amountTampered = false;
 
     if (registered && statusData.amount) {
       const expectedPaise = Math.round(registered.amountInRupees * 100);
       if (statusData.amount !== expectedPaise) {
         amountTampered = true;
-        transitionOrderStatus(transactionId, ORDER_STATES.FRAUD_DETECTED, { reason: 'AMOUNT_MISMATCH' });
+        await transitionOrderStatus(transactionId, ORDER_STATES.FRAUD_DETECTED, { reason: 'AMOUNT_MISMATCH' });
       }
     }
 
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
 
     if (isCompleted) {
       // Transition from PAYMENT_PENDING -> PAID (Terminal State)
-      const transitionResult = transitionOrderStatus(transactionId, ORDER_STATES.PAID, {
+      const transitionResult = await transitionOrderStatus(transactionId, ORDER_STATES.PAID, {
         phonePeOrderId: statusData.orderId || null,
         verifiedAt: Date.now()
       });
