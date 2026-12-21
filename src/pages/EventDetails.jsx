@@ -58,31 +58,32 @@ export default function EventDetails() {
   return (
     <div style={{ background: 'var(--beige)', color: 'var(--charcoal)', minHeight: '100vh', paddingBottom: '100px' }}>
       {/* Hero Section */}
-      <div style={{ position: 'relative', height: '60vh', minHeight: '480px', width: '100%' }}>
-        <div style={{ position: 'absolute', inset: 0 }}>
-          <img src={event.image} alt={event.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, var(--beige) 0%, rgba(242,232,220,0.4) 40%, rgba(29,29,29,0.3) 100%)' }}></div>
+      <div style={{ position: 'relative', minHeight: '520px', width: '100%', background: '#141414', overflow: 'hidden', paddingTop: '120px', paddingBottom: '60px' }}>
+        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
+          <img src={event.image} alt="" aria-hidden="true" style={{ width: '100%', height: '100%', objectFit: 'cover', filter: 'blur(28px) brightness(0.45)', transform: 'scale(1.15)' }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(20,20,20,0.5) 0%, rgba(20,20,20,0.85) 100%)' }}></div>
         </div>
         
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'flex-end', paddingBottom: '50px' }}>
-          <div className="container" style={{ position: 'relative', zIndex: 10 }}>
-            <Link to="/events" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'rgba(255,255,255,0.8)', fontSize: '12px', marginBottom: '20px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: '700', transition: 'color 0.25s' }}>
-              <ArrowLeft size={16} /> Back to Events
-            </Link>
-            
-            {event.sellingFast && (
-              <div style={{ marginBottom: '16px', display: 'inline-block', background: 'var(--red)', color: '#fff', fontSize: '10px', fontWeight: '800', padding: '6px 16px', borderRadius: '4px', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-                TICKETS SELLING FAST
-              </div>
-            )}
-            
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              style={{ fontFamily: 'var(--display)', fontSize: 'clamp(42px, 7vw, 100px)', fontWeight: '900', textTransform: 'uppercase', lineHeight: '0.9', letterSpacing: '-0.02em', marginBottom: '24px', color: '#fff', textShadow: '0 4px 30px rgba(0,0,0,0.3)' }}
-            >
-              {event.title}
-            </motion.h1>
+        <div className="container" style={{ position: 'relative', zIndex: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(240px, 320px)', gap: '40px', alignItems: 'center' }}>
+            <div>
+              <Link to="/events" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'rgba(255,255,255,0.85)', fontSize: '12px', marginBottom: '20px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: '700', transition: 'color 0.25s' }}>
+                <ArrowLeft size={16} /> Back to Events
+              </Link>
+              
+              {event.sellingFast && (
+                <div style={{ marginBottom: '16px', marginLeft: '12px', display: 'inline-block', background: 'var(--red)', color: '#fff', fontSize: '10px', fontWeight: '800', padding: '6px 16px', borderRadius: '4px', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                  TICKETS SELLING FAST
+                </div>
+              )}
+              
+              <motion.h1 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                style={{ fontFamily: 'var(--display)', fontSize: 'clamp(36px, 5vw, 72px)', fontWeight: '900', textTransform: 'uppercase', lineHeight: '0.95', letterSpacing: '-0.02em', marginBottom: '24px', color: '#fff', textShadow: '0 4px 30px rgba(0,0,0,0.4)' }}
+              >
+                {event.title}
+              </motion.h1>
             
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
@@ -103,6 +104,10 @@ export default function EventDetails() {
                 <span>{event.venue}</span>
               </div>
             </motion.div>
+            </div>
+            <div style={{ borderRadius: '14px', overflow: 'hidden', boxShadow: '0 20px 50px rgba(0,0,0,0.5)', border: '1px solid rgba(255,255,255,0.15)' }}>
+              <img src={event.image} alt={event.title} style={{ width: '100%', height: 'auto', display: 'block' }} />
+            </div>
           </div>
         </div>
       </div>
