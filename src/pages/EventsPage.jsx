@@ -104,7 +104,8 @@ export default function EventsPage() {
           onClick={() => navigate(`/events/${featured.id}`)}
           style={{
             display: 'grid',
-            gridTemplateColumns: '1.4fr 1fr',
+            gridTemplateColumns: '1.2fr 1fr',
+            alignItems: 'center',
             background: 'var(--off-white)',
             borderRadius: '16px',
             overflow: 'hidden',
@@ -115,10 +116,10 @@ export default function EventsPage() {
           }}
           whileHover={{ y: -4, boxShadow: '0 20px 50px rgba(183, 25, 46, 0.08)' }}
         >
-          <div style={{ position: 'relative', height: '400px', overflow: 'hidden' }}>
+          <div style={{ position: 'relative', width: '100%', overflow: 'hidden', background: '#0a0a0a' }}>
             <motion.img 
               src={featured.image} alt={featured.title}
-              style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+              style={{ width: '100%', height: 'auto', objectFit: 'contain', display: 'block' }}
               whileHover={{ scale: 1.03 }}
               transition={{ duration: 0.7 }}
             />
