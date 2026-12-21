@@ -12,7 +12,7 @@ export const dummyEvents = [
     time: '7:00 PM',
     venue: 'Mega Lawn, Rajpath Club, Ahmedabad',
     price: 999,
-    image: '/assets/live-performance.png',
+    image: '/assets/retro-rewind-cover.jpeg',
     sellingFast: true,
     description: 'Step into a night of timeless melodies and pure nostalgia at Retro Rewind ft. Aditya Narayan, a live tribute to the iconic Bollywood music of the \'60s, \'70s, \'80s and \'90s.',
     about: 'Aditya Narayan brings the golden era of Bollywood to the stage with evergreen classics that have defined generations. From soulful melodies and romantic favourites to disco anthems and high-energy retro hits, the concert brings together the songs you grew up humming and the tracks that still get you dancing. Join hundreds of music lovers for an evening of singing along, dancing and reliving the memories behind your favourite songs.',
