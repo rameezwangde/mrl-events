@@ -104,8 +104,8 @@ export default function EventsPage() {
           onClick={() => navigate(`/events/${featured.id}`)}
           style={{
             display: 'grid',
-            gridTemplateColumns: '1.2fr 1fr',
-            alignItems: 'center',
+            gridTemplateColumns: 'minmax(280px, 400px) 1fr',
+            alignItems: 'stretch',
             background: 'var(--off-white)',
             borderRadius: '16px',
             overflow: 'hidden',
