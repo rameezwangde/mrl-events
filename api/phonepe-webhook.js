@@ -7,6 +7,7 @@ import {
   applySecurityHeaders 
 } from './_security.js';
 import { logPaymentEvent } from './_logger.js';
+import { sendTicketConfirmationEmail } from './_email.js';
 
 /**
  * Authenticates PhonePe S2S webhook using timing-safe comparison
@@ -183,10 +184,20 @@ export default async function handler(req, res) {
           const verifyData = await verifyResponse.json();
 
           if (verifyData.state === 'COMPLETED') {
-            await transitionOrderStatus(merchantOrderId, ORDER_STATES.PAID, {
+            const transitionResult = await transitionOrderStatus(merchantOrderId, ORDER_STATES.PAID, {
               phonePeOrderId: verifyData.orderId || phonePeOrderId || null,
               verifiedAt: Date.now()
             });
+
+            if (transitionResult.success && !transitionResult.idempotent && storedOrder?.email) {
+              await sendTicketConfirmationEmail({
+                to: storedOrder.email,
+                customerName: storedOrder.fullName,
+                transactionId: merchantOrderId,
+                eventId: storedOrder.eventId,
+                amountInRupees: storedOrder.amountInRupees
+              });
+            }
 
             logPaymentEvent('info', 'WEBHOOK_PAYMENT_CONFIRMED', {
               transactionId: merchantOrderId,

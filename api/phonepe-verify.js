@@ -6,6 +6,7 @@ import {
   applySecurityHeaders 
 } from './_security.js';
 import { logPaymentEvent } from './_logger.js';
+import { sendTicketConfirmationEmail } from './_email.js';
 
 export default async function handler(req, res) {
   applySecurityHeaders(req, res, ['GET', 'OPTIONS']);
@@ -112,6 +113,16 @@ export default async function handler(req, res) {
         phonePeOrderId: statusData.orderId || null,
         verifiedAt: Date.now()
       });
+
+      if (transitionResult.success && !transitionResult.idempotent && registered?.email) {
+        await sendTicketConfirmationEmail({
+          to: registered.email,
+          customerName: registered.fullName,
+          transactionId,
+          eventId: registered.eventId,
+          amountInRupees: statusData.amount ? statusData.amount / 100 : registered.amountInRupees
+        });
+      }
 
       logPaymentEvent('info', 'PAYMENT_VERIFIED_COMPLETED', {
         transactionId,
