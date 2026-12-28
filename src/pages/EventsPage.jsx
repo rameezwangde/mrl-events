@@ -113,12 +113,21 @@ export default function EventsPage() {
               </div>
             )}
           </div>
-          <div style={{ padding: '48px 40px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-            <div style={{ fontSize: '10px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--red)', marginBottom: '16px' }}>Featured Event</div>
-            <h2 style={{ fontFamily: 'var(--display)', fontSize: 'clamp(32px, 3vw, 48px)', fontWeight: '900', textTransform: 'uppercase', lineHeight: '0.95', color: 'var(--charcoal)', margin: '0 0 24px', letterSpacing: '-0.01em' }}>
-              {featured.title}
-            </h2>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '32px' }}>
+          <div style={{ padding: '44px 40px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontSize: '10px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--red)', background: 'rgba(183,25,46,0.08)', padding: '6px 12px', borderRadius: '999px', marginBottom: '18px' }}>
+                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--red)' }}></span>
+                Featured Live Concert
+              </div>
+              <h2 style={{ fontFamily: 'var(--display)', fontSize: 'clamp(30px, 3vw, 44px)', fontWeight: '900', textTransform: 'uppercase', lineHeight: '0.96', color: 'var(--charcoal)', margin: '0 0 16px', letterSpacing: '-0.01em' }}>
+                {featured.title}
+              </h2>
+              {featured.description && (
+                <p style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--charcoal-muted)', margin: '0 0 24px', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                  {featured.description}
+                </p>
+              )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '28px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'var(--charcoal-muted)', fontSize: '14px' }}>
                 <Calendar size={16} style={{ color: 'var(--red)' }} />
                 <span>{featured.date}</span>
@@ -137,12 +146,13 @@ export default function EventsPage() {
                 <span style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--charcoal-muted)', display: 'block', marginBottom: '4px' }}>Tickets From</span>
                 <span style={{ fontSize: '28px', fontFamily: 'var(--display)', fontWeight: '800', color: 'var(--charcoal)' }}>₹{featured.price}</span>
               </div>
-              <button 
-                className="button primary"
-                onClick={(e) => { e.stopPropagation(); navigate(`/events/${featured.id}`); }}
-              >
-                View Event <ArrowRight size={16} />
-              </button>
+                <button 
+                  className="button primary"
+                  onClick={(e) => { e.stopPropagation(); navigate(`/events/${featured.id}`); }}
+                >
+                  Book Tickets <ArrowRight size={16} />
+                </button>
+              </div>
             </div>
           </div>
         </motion.div>
