@@ -155,6 +155,7 @@ export async function registerOrder(transactionId, orderData) {
       transaction_id: transactionId,
       event_id: orderData.eventId,
       amount_in_rupees: orderData.amountInRupees,
+      customer_name: orderData.fullName || null,
       customer_mobile: orderData.mobile || null,
       customer_email: orderData.email || null,
       status: ORDER_STATES.CREATED,
@@ -175,6 +176,7 @@ export async function getRegisteredOrder(transactionId) {
       return {
         eventId: data.event_id,
         amountInRupees: Number(data.amount_in_rupees),
+        fullName: data.customer_name,
         mobile: data.customer_mobile,
         email: data.customer_email,
         status: data.status,

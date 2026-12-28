@@ -154,6 +154,7 @@ export default async function handler(req, res) {
       await registerOrder(transactionId, {
         eventId,
         amountInRupees: authoritativeAmount,
+        fullName,
         mobile,
         email,
         phonePeOrderId: checkoutData.orderId || null,
