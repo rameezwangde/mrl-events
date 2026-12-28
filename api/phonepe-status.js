@@ -6,6 +6,7 @@ import {
   applySecurityHeaders 
 } from './_security.js';
 import { logPaymentEvent } from './_logger.js';
+import { sendTicketConfirmationEmail } from './_email.js';
 
 export default async function handler(req, res) {
   applySecurityHeaders(req, res, ['GET', 'POST']);
@@ -99,7 +100,16 @@ export default async function handler(req, res) {
     });
 
     if (statusData.state === 'COMPLETED') {
-      await transitionOrderStatus(transactionId, ORDER_STATES.PAID);
+      const transitionResult = await transitionOrderStatus(transactionId, ORDER_STATES.PAID);
+      if (transitionResult.success && !transitionResult.idempotent && registered?.email) {
+        await sendTicketConfirmationEmail({
+          to: registered.email,
+          customerName: registered.fullName,
+          transactionId,
+          eventId: registered.eventId,
+          amountInRupees: statusData.amount ? statusData.amount / 100 : registered.amountInRupees
+        });
+      }
       return res.redirect(302, `${origin}/booking-success?bookingId=${encodeURIComponent(transactionId)}&status=SUCCESS`);
     } else if (statusData.state === 'PENDING') {
       await transitionOrderStatus(transactionId, ORDER_STATES.PAYMENT_PENDING);

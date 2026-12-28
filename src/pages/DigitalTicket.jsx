@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBooking } from '../context/BookingContext';
-import { ArrowLeft, ArrowRight, Download, QrCode, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, ShieldAlert } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 
 export default function DigitalTicket() {
   const navigate = useNavigate();
@@ -115,10 +116,10 @@ export default function DigitalTicket() {
                 
                 {/* Brand Header */}
                 <div style={{ background: 'var(--red)', padding: '14px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <img src="/assets/mrl-logo.png" alt="MRL Events" style={{ height: '28px', width: 'auto', filter: 'brightness(10)' }} />
+                  <div style={{ display: 'flex', alignItems: 'center', background: '#fff', padding: '4px 8px', borderRadius: '6px' }}>
+                    <img src="/assets/mrl-logo.png" alt="MRL Events" style={{ height: '26px', width: 'auto', display: 'block' }} />
                   </div>
-                  <div style={{ fontSize: '9px', fontWeight: '800', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase' }}>DIGITAL PASS</div>
+                  <div style={{ fontSize: '9px', fontWeight: '800', letterSpacing: '0.15em', color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase' }}>DIGITAL PASS</div>
                 </div>
 
                 {/* Event Image */}
@@ -172,20 +173,31 @@ export default function DigitalTicket() {
                       <span style={{ display: 'block', fontSize: '8px', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--charcoal-muted)', marginBottom: '3px' }}>Booking ID</span>
                       <span style={{ fontSize: '12px', fontFamily: 'monospace', color: 'var(--charcoal-light)' }}>{bookingId}</span>
                     </div>
-                    <div>
-                      <span style={{ display: 'block', fontSize: '8px', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--charcoal-muted)', marginBottom: '3px' }}>Ticket</span>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--charcoal)' }}>{currentTicketIndex + 1} OF {allTickets.length}</span>
+                    <div style={{ display: 'flex', gap: '20px' }}>
+                      <div>
+                        <span style={{ display: 'block', fontSize: '8px', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--charcoal-muted)', marginBottom: '3px' }}>Ticket</span>
+                        <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--charcoal)' }}>{currentTicketIndex + 1} OF {allTickets.length}</span>
+                      </div>
+                      <div>
+                        <span style={{ display: 'block', fontSize: '8px', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--charcoal-muted)', marginBottom: '3px' }}>Price</span>
+                        <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--red)' }}>₹{currentTicket.price}</span>
+                      </div>
                     </div>
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                    <div style={{ width: '88px', height: '88px', background: '#fff', padding: '8px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border-light)' }}>
-                      <div style={{ width: '100%', height: '100%', border: '3px solid var(--charcoal)', padding: '4px', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <div style={{ position: 'absolute', top: 0, left: 0, width: '12px', height: '12px', background: 'var(--charcoal)' }}></div>
-                        <div style={{ position: 'absolute', top: 0, right: 0, width: '12px', height: '12px', background: 'var(--charcoal)' }}></div>
-                        <div style={{ position: 'absolute', bottom: 0, left: 0, width: '12px', height: '12px', background: 'var(--charcoal)' }}></div>
-                        <QrCode size={36} style={{ color: 'var(--charcoal)' }} strokeWidth={1} />
-                      </div>
+                    <div style={{ background: '#fff', padding: '8px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border-light)' }}>
+                      <QRCodeSVG
+                        value={JSON.stringify({
+                          bookingId,
+                          event: selectedEvent.title,
+                          tier: currentTicket.name,
+                          ticket: `${currentTicketIndex + 1}/${allTickets.length}`,
+                          attendee: customerDetails.fullName || 'Guest'
+                        })}
+                        size={92}
+                        level="M"
+                      />
                     </div>
                     <span style={{ fontSize: '7px', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--charcoal-muted)', marginTop: '8px', fontWeight: '700' }}>Scan at entry</span>
                   </div>
