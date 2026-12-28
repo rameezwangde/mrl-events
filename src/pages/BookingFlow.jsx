@@ -317,9 +317,6 @@ export default function BookingFlow() {
                   <ArrowLeft size={14} /> Back to Details
                 </button>
                 <h2 style={{ fontSize: '28px', fontFamily: 'var(--display)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.01em', marginBottom: '6px' }}>Complete Your Booking</h2>
-                <div style={{ display: 'inline-block', background: 'rgba(183,25,46,0.08)', border: '1px solid rgba(183,25,46,0.2)', color: 'var(--red)', fontSize: '9px', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.12em', padding: '4px 10px', borderRadius: '4px', marginTop: '8px' }}>
-                  Demo Mode
-                </div>
               </div>
 
               <div style={{ background: 'var(--off-white)', border: '1px solid var(--border-light)', borderRadius: '16px', padding: '36px' }}>

@@ -178,11 +178,6 @@ export default function EventDetails() {
             >
               Book Tickets <ArrowRight />
             </button>
-            
-            <div style={{ marginTop: '16px', display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '12px', color: 'var(--charcoal-muted)', background: 'var(--beige)', padding: '12px', borderRadius: '8px' }}>
-              <Info size={16} style={{ flexShrink: 0, color: 'var(--red)', opacity: 0.6 }} />
-              <p style={{ margin: 0 }}>For demo purposes only. No real transactions will occur.</p>
-            </div>
           </motion.div>
         </div>
       </div>
