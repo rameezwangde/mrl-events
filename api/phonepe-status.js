@@ -101,13 +101,18 @@ export default async function handler(req, res) {
 
     if (statusData.state === 'COMPLETED') {
       const transitionResult = await transitionOrderStatus(transactionId, ORDER_STATES.PAID);
-      if (transitionResult.success && !transitionResult.idempotent && registered?.email) {
+      const customerEmail = registered?.email || statusData.metaInfo?.udf3;
+      const customerName = registered?.fullName || statusData.metaInfo?.udf1 || 'Guest';
+      const eventId = registered?.eventId || null;
+      const paidAmount = statusData.amount ? statusData.amount / 100 : registered?.amountInRupees;
+
+      if ((transitionResult.success && !transitionResult.idempotent || !registered) && customerEmail) {
         await sendTicketConfirmationEmail({
-          to: registered.email,
-          customerName: registered.fullName,
+          to: customerEmail,
+          customerName,
           transactionId,
-          eventId: registered.eventId,
-          amountInRupees: statusData.amount ? statusData.amount / 100 : registered.amountInRupees
+          eventId,
+          amountInRupees: paidAmount
         });
       }
       return res.redirect(302, `${origin}/booking-success?bookingId=${encodeURIComponent(transactionId)}&status=SUCCESS`);

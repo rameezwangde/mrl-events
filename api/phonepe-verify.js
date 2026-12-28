@@ -114,13 +114,17 @@ export default async function handler(req, res) {
         verifiedAt: Date.now()
       });
 
-      if (transitionResult.success && !transitionResult.idempotent && registered?.email) {
+      const customerEmail = registered?.email || statusData.metaInfo?.udf3;
+      const customerName = registered?.fullName || statusData.metaInfo?.udf1 || null;
+      const paidAmount = statusData.amount ? statusData.amount / 100 : registered?.amountInRupees || null;
+
+      if (transitionResult.success && !transitionResult.idempotent && customerEmail) {
         await sendTicketConfirmationEmail({
-          to: registered.email,
-          customerName: registered.fullName,
+          to: customerEmail,
+          customerName,
           transactionId,
-          eventId: registered.eventId,
-          amountInRupees: statusData.amount ? statusData.amount / 100 : registered.amountInRupees
+          eventId: registered?.eventId || null,
+          amountInRupees: paidAmount
         });
       }
 
@@ -137,8 +141,8 @@ export default async function handler(req, res) {
         state: ORDER_STATES.PAID,
         bookingId: transactionId,
         eventId: registered?.eventId || null,
-        customerName: registered?.fullName || null,
-        amount: statusData.amount ? statusData.amount / 100 : registered?.amountInRupees || null
+        customerName,
+        amount: paidAmount
       });
     } else if (statusData.state === 'FAILED') {
       transitionOrderStatus(transactionId, ORDER_STATES.FAILED);
