@@ -91,7 +91,10 @@ export default function BookingFlow() {
     setIsProcessing(true);
     setErrorMessage('');
 
-    const txnId = `MRL_${Date.now()}_${Math.floor(100 + Math.random() * 900)}`;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    const txnId = `MRL-2027-${code}`;
 
     try {
       const response = await fetch('/api/phonepe-init', {

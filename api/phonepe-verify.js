@@ -136,6 +136,8 @@ export default async function handler(req, res) {
         verified: true,
         state: ORDER_STATES.PAID,
         bookingId: transactionId,
+        eventId: registered?.eventId || null,
+        customerName: registered?.fullName || null,
         amount: statusData.amount ? statusData.amount / 100 : registered?.amountInRupees || null
       });
     } else if (statusData.state === 'FAILED') {

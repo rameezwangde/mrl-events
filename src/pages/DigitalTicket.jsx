@@ -1,17 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBooking } from '../context/BookingContext';
+import { dummyEvents } from './EventsPage';
+import { fetchLiveEventById } from '../lib/supabase';
 import { ArrowLeft, ArrowRight, Download, ShieldAlert } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 
 export default function DigitalTicket() {
   const navigate = useNavigate();
-  const { selectedEvent, selectedTickets, customerDetails, bookingId } = useBooking();
+  const [searchParams] = useSearchParams();
+  const queryId = searchParams.get('id');
+  const { selectedEvent, setSelectedEvent, selectedTickets, setSelectedTickets, customerDetails, setCustomerDetails, bookingId, setBookingId } = useBooking();
   
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
   const [showToast, setShowToast] = useState(false);
   const [ticketStatus, setTicketStatus] = useState('verifying'); // 'verifying', 'valid', 'invalid'
+
+  const activeBookingId = queryId || bookingId;
 
   // Flatten tickets into individual items
   const allTickets = selectedTickets.flatMap(ticket => 
@@ -20,18 +26,38 @@ export default function DigitalTicket() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (!selectedEvent || allTickets.length === 0 || !bookingId) {
+    if (!activeBookingId) {
       navigate('/events');
       return;
     }
 
+    if (queryId && queryId !== bookingId) {
+      setBookingId(queryId);
+    }
+
     // Verify order is legitimately PAID on the server before granting ticket
     let isMounted = true;
-    fetch(`/api/phonepe-verify?id=${encodeURIComponent(bookingId)}`)
+    fetch(`/api/phonepe-verify?id=${encodeURIComponent(activeBookingId)}`)
       .then(res => res.json())
-      .then(data => {
+      .then(async (data) => {
         if (!isMounted) return;
         if (data.verified && data.state === 'PAID') {
+          // Hydrate event & ticket if opened via QR scan on another device
+          if (!selectedEvent && data.eventId) {
+            const localEvt = dummyEvents.find(e => e.id === data.eventId) || await fetchLiveEventById(data.eventId);
+            if (localEvt && isMounted) {
+              setSelectedEvent(localEvt);
+              if (selectedTickets.length === 0) {
+                const matchedTier = localEvt.tickets.find(t => t.price === data.amount) || localEvt.tickets[0];
+                if (matchedTier) {
+                  setSelectedTickets([{ ...matchedTier, quantity: 1 }]);
+                }
+              }
+            }
+          }
+          if (data.customerName && !customerDetails.fullName) {
+            setCustomerDetails(prev => ({ ...prev, fullName: data.customerName }));
+          }
           setTicketStatus('valid');
         } else {
           setTicketStatus('invalid');
@@ -42,9 +68,31 @@ export default function DigitalTicket() {
       });
 
     return () => { isMounted = false; };
-  }, [selectedEvent, allTickets.length, bookingId, navigate]);
+  }, [activeBookingId, queryId, bookingId, selectedEvent, selectedTickets.length, customerDetails.fullName, navigate, setBookingId, setSelectedEvent, setSelectedTickets, setCustomerDetails]);
 
-  if (!selectedEvent || allTickets.length === 0) return null;
+  if (ticketStatus === 'verifying' || !selectedEvent || allTickets.length === 0) {
+    if (ticketStatus === 'invalid') {
+      return (
+        <div style={{ minHeight: '100vh', background: 'var(--beige)', padding: '120px 20px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+          <div style={{ background: '#fff', padding: '40px', borderRadius: '16px', maxWidth: '440px', border: '1px solid var(--border-light)', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
+            <ShieldAlert size={48} color="var(--red)" style={{ marginBottom: '16px' }} />
+            <h2 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '12px', color: 'var(--charcoal)' }}>Ticket Access Restricted</h2>
+            <p style={{ fontSize: '14px', color: 'var(--charcoal-muted)', marginBottom: '24px', lineHeight: '1.5' }}>
+              Payment could not be verified by PhonePe for this booking identifier. Tickets are issued strictly after payment confirmation.
+            </p>
+            <button onClick={() => navigate('/events')} className="button primary" style={{ width: '100%', padding: '14px', borderRadius: '8px' }}>
+              Back to Events
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div style={{ minHeight: '100vh', background: 'var(--beige)', paddingTop: '160px', textAlign: 'center' }}>
+        <p style={{ color: 'var(--charcoal-muted)' }}>Verifying your digital pass...</p>
+      </div>
+    );
+  }
 
   if (ticketStatus === 'invalid') {
     return (
@@ -64,6 +112,7 @@ export default function DigitalTicket() {
   }
 
   const handleDownload = () => {
+    window.print();
     setShowToast(true);
     setTimeout(() => setShowToast(false), 3000);
   };
@@ -171,7 +220,7 @@ export default function DigitalTicket() {
                     </div>
                     <div>
                       <span style={{ display: 'block', fontSize: '8px', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--charcoal-muted)', marginBottom: '3px' }}>Booking ID</span>
-                      <span style={{ fontSize: '12px', fontFamily: 'monospace', color: 'var(--charcoal-light)' }}>{bookingId}</span>
+                      <span style={{ fontSize: '12px', fontFamily: 'monospace', color: 'var(--charcoal-light)' }}>{activeBookingId}</span>
                     </div>
                     <div style={{ display: 'flex', gap: '20px' }}>
                       <div>
@@ -188,13 +237,7 @@ export default function DigitalTicket() {
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <div style={{ background: '#fff', padding: '8px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border-light)' }}>
                       <QRCodeSVG
-                        value={JSON.stringify({
-                          bookingId,
-                          event: selectedEvent.title,
-                          tier: currentTicket.name,
-                          ticket: `${currentTicketIndex + 1}/${allTickets.length}`,
-                          attendee: customerDetails.fullName || 'Guest'
-                        })}
+                        value={`https://www.mrlevents.com/ticket?id=${encodeURIComponent(activeBookingId)}`}
                         size={92}
                         level="M"
                       />
