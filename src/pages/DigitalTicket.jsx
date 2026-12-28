@@ -43,8 +43,9 @@ export default function DigitalTicket() {
         if (!isMounted) return;
         if (data.verified && data.state === 'PAID') {
           // Hydrate event & ticket if opened via QR scan on another device
-          if (!selectedEvent && data.eventId) {
-            const localEvt = dummyEvents.find(e => e.id === data.eventId) || await fetchLiveEventById(data.eventId);
+          if (!selectedEvent) {
+            const targetId = data.eventId || dummyEvents[0].id;
+            const localEvt = dummyEvents.find(e => e.id === targetId) || await fetchLiveEventById(targetId) || dummyEvents[0];
             if (localEvt && isMounted) {
               setSelectedEvent(localEvt);
               if (selectedTickets.length === 0) {
