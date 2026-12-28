@@ -123,9 +123,9 @@ export default function DigitalTicket() {
                 </div>
 
                 {/* Event Image */}
-                <div style={{ height: '160px', position: 'relative' }}>
-                  <img src={selectedEvent.image} alt={selectedEvent.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, var(--off-white) 0%, transparent 60%)' }}></div>
+                <div style={{ position: 'relative', background: '#0a0a0a' }}>
+                  <img src={selectedEvent.image} alt={selectedEvent.title} style={{ width: '100%', height: 'auto', maxHeight: '320px', objectFit: 'contain', display: 'block' }} />
+                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(0,0,0,0.5) 0%, transparent 40%)', pointerEvents: 'none' }}></div>
                   
                   {/* Category Badge */}
                   <div style={{ position: 'absolute', bottom: '14px', right: '14px', background: 'var(--charcoal)', color: 'var(--off-white)', fontFamily: 'var(--display)', fontWeight: '800', letterSpacing: '0.08em', padding: '6px 14px', fontSize: '16px', borderRadius: '6px' }}>
