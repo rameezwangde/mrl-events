@@ -8,7 +8,7 @@ export const dummyEvents = [
   {
     id: 'retro-rewind-aditya-narayan-2026',
     title: 'RETRO REWIND - ADITYA NARAYAN LIVE',
-    date: 'Saturday, 6 February 2026',
+    date: 'Saturday, 6 February 2027',
     time: '7:00 PM',
     venue: 'Mega Lawn, Rajpath Club, Ahmedabad',
     price: 999,
