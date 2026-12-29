@@ -259,7 +259,7 @@ export default function BookingFlow() {
         </div>
       </div>
 
-      <div className="container" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '40px' }}>
+      <div className="container booking-main-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 360px', gap: '40px' }}>
         
         {/* Main Content Area */}
         <div>
@@ -349,7 +349,7 @@ export default function BookingFlow() {
               </div>
 
               <div style={{ background: 'var(--off-white)', border: '1px solid var(--border-light)', borderRadius: '16px', padding: '36px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                <div className="booking-details-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <label style={{ fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--charcoal-muted)' }}>Full Name *</label>
                     <input type="text" name="fullName" value={customerDetails.fullName} onChange={handleDetailsChange} style={inputStyle} placeholder="John Doe"
@@ -540,7 +540,20 @@ export default function BookingFlow() {
         </div>
 
       </div>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      <style>{`
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @media (max-width: 900px) {
+          .booking-main-grid {
+            grid-template-columns: 1fr !important;
+            gap: 28px !important;
+          }
+        }
+        @media (max-width: 640px) {
+          .booking-details-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
