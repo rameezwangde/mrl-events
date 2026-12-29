@@ -2,8 +2,8 @@ import { logPaymentEvent } from './_logger.js';
 import { AUTHORITATIVE_CATALOG } from './_security.js';
 
 /**
- * Sends a booking confirmation email with ticket details via Resend.
- * Only called after server-side PhonePe verification confirms PAID.
+ * Sends a booking confirmation email with the full Digital Ticket & QR Code
+ * embedded directly inside the email body via Resend.
  */
 export async function sendTicketConfirmationEmail({
   to,
@@ -18,29 +18,83 @@ export async function sendTicketConfirmationEmail({
   }
 
   const eventTitle =
-    AUTHORITATIVE_CATALOG[eventId]?.title || 'MRL Events Booking';
+    AUTHORITATIVE_CATALOG[eventId]?.title || 'RETRO REWIND - ADITYA NARAYAN LIVE';
   const safeName = (customerName || 'Guest').toString().slice(0, 80);
+  const ticketUrl = `https://www.mrlevents.com/ticket?id=${encodeURIComponent(transactionId)}`;
+  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(ticketUrl)}`;
 
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #F2E8DC; padding: 32px; border-radius: 12px; color: #1D1D1D;">
-      <div style="background: #FFFFFF; padding: 32px; border-radius: 10px; border-top: 4px solid #B7192E;">
-        <p style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #B7192E; font-weight: bold; margin: 0 0 8px;">MRL EVENTS • BOOKING CONFIRMED</p>
-        <h1 style="font-size: 24px; margin: 0 0 16px; color: #1D1D1D;">You're In, ${safeName}!</h1>
-        <p style="font-size: 14px; line-height: 1.6; color: #555; margin: 0 0 24px;">
-          Thank you for booking with MRL Events. Your payment has been verified and your ticket is confirmed.
-        </p>
-        <div style="background: #F9F5F0; padding: 18px; border-radius: 8px; margin-bottom: 24px;">
-          <p style="margin: 0 0 8px; font-size: 13px;"><strong>Event:</strong> ${eventTitle}</p>
-          <p style="margin: 0 0 8px; font-size: 13px;"><strong>Booking ID:</strong> ${transactionId}</p>
-          <p style="margin: 0; font-size: 13px;"><strong>Amount Paid:</strong> ₹${amountInRupees}</p>
+    <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #F2E8DC; padding: 28px 16px; color: #1D1D1D;">
+      <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.08); border: 1px solid #E5DDD3;">
+        <!-- Red Brand Header -->
+        <div style="background: #B7192E; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
+          <span style="color: #FFFFFF; font-weight: 900; font-size: 16px; letter-spacing: 1px;">MRL EVENTS</span>
+          <span style="color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">DIGITAL PASS</span>
         </div>
-        <a href="https://www.mrlevents.com/booking-success?bookingId=${encodeURIComponent(transactionId)}"
-           style="display: inline-block; background: #B7192E; color: #FFFFFF; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-size: 13px; font-weight: bold;">
-          VIEW DIGITAL TICKET
-        </a>
-        <p style="font-size: 12px; color: #888; margin-top: 24px; margin-bottom: 0;">
-          Need help? Contact us at mrlevents2023@gmail.com or +91 98198 66075.
-        </p>
+
+        <!-- Event Poster -->
+        <div style="background: #0A0A0A; text-align: center;">
+          <img src="https://www.mrlevents.com/assets/retro-rewind-cover.jpeg" alt="${eventTitle}" style="width: 100%; max-height: 260px; object-fit: contain; display: block; margin: 0 auto;" />
+        </div>
+
+        <!-- Event Details -->
+        <div style="padding: 24px 28px 20px;">
+          <h1 style="font-size: 22px; font-weight: 900; margin: 0 0 16px; color: #1D1D1D; text-transform: uppercase;">${eventTitle}</h1>
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 12px;">
+            <tr>
+              <td style="padding: 6px 0; color: #777; font-size: 10px; text-transform: uppercase; letter-spacing: 1px;">Date</td>
+              <td style="padding: 6px 0; color: #777; font-size: 10px; text-transform: uppercase; letter-spacing: 1px;">Time</td>
+            </tr>
+            <tr>
+              <td style="padding: 0 0 12px; font-weight: 700; color: #1D1D1D;">SATURDAY, 6 FEBRUARY 2027</td>
+              <td style="padding: 0 0 12px; font-weight: 700; color: #1D1D1D;">7:00 PM</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding: 6px 0 2px; color: #777; font-size: 10px; text-transform: uppercase; letter-spacing: 1px;">Venue</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="font-weight: 700; color: #1D1D1D;">MEGA LAWN, RAJPATH CLUB, AHMEDABAD</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Perforation Divider -->
+        <div style="border-top: 2px dashed #D6CEC4; margin: 0 20px;"></div>
+
+        <!-- Attendee & Scannable QR Code -->
+        <div style="padding: 24px 28px 28px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="vertical-align: top; padding-right: 16px;">
+                <p style="margin: 0 0 2px; font-size: 10px; color: #777; text-transform: uppercase; letter-spacing: 1px;">Attendee</p>
+                <p style="margin: 0 0 14px; font-size: 15px; font-weight: 700; color: #1D1D1D; text-transform: uppercase;">${safeName}</p>
+
+                <p style="margin: 0 0 2px; font-size: 10px; color: #777; text-transform: uppercase; letter-spacing: 1px;">Booking ID</p>
+                <p style="margin: 0 0 14px; font-size: 13px; font-family: monospace; font-weight: 700; color: #B7192E;">${transactionId}</p>
+
+                <p style="margin: 0 0 2px; font-size: 10px; color: #777; text-transform: uppercase; letter-spacing: 1px;">Amount Paid</p>
+                <p style="margin: 0; font-size: 16px; font-weight: 900; color: #1D1D1D;">₹${amountInRupees}</p>
+              </td>
+              <td style="vertical-align: top; text-align: center; width: 150px;">
+                <div style="background: #FFFFFF; padding: 8px; border: 1px solid #E5DDD3; border-radius: 10px; display: inline-block;">
+                  <img src="${qrImageUrl}" alt="Ticket QR Code" width="136" height="136" style="display: block;" />
+                </div>
+                <p style="margin: 6px 0 0; font-size: 9px; font-weight: 700; color: #777; letter-spacing: 1.5px; text-transform: uppercase;">SCAN AT ENTRY</p>
+              </td>
+            </tr>
+          </table>
+
+          <div style="margin-top: 24px; text-align: center;">
+            <a href="${ticketUrl}"
+               style="display: inline-block; background: #1D1D1D; color: #FFFFFF; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
+              DOWNLOAD / SAVE AS PDF
+            </a>
+          </div>
+
+          <p style="font-size: 11px; color: #888; margin-top: 20px; margin-bottom: 0; text-align: center;">
+            Need help? Contact mrlevents2023@gmail.com or +91 98198 66075.
+          </p>
+        </div>
       </div>
     </div>
   `;
@@ -55,7 +109,7 @@ export async function sendTicketConfirmationEmail({
       body: JSON.stringify({
         from: 'MRL Events <tickets@mrlevents.com>',
         to: [to.trim()],
-        subject: `Ticket Confirmed: ${eventTitle} (${transactionId})`,
+        subject: `Your Digital Ticket: ${eventTitle} (${transactionId})`,
         html
       })
     });
