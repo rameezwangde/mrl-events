@@ -252,6 +252,18 @@ export default function DigitalTicket() {
           </AnimatePresence>
         </div>
 
+        <div style={{ marginTop: '20px' }}>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`🎟️ *MRL Events Digital Pass*\n\n*Event:* ${selectedEvent.title}\n*Date:* ${selectedEvent.date} (${selectedEvent.time})\n*Venue:* ${selectedEvent.venue}\n*Tier:* ${currentTicket.name}\n*Booking ID:* ${activeBookingId}\n\n*View / Download Ticket:*\nhttps://www.mrlevents.com/ticket?id=${encodeURIComponent(activeBookingId)}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="button secondary"
+            style={{ width: '100%', padding: '14px', borderRadius: '10px', fontSize: '13px', textDecoration: 'none', justifyContent: 'center', background: '#25D366', color: '#fff', borderColor: '#25D366' }}
+          >
+            SAVE TICKET ON WHATSAPP
+          </a>
+        </div>
+
         {/* Navigation for multiple tickets */}
         {allTickets.length > 1 && (
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '28px' }}>

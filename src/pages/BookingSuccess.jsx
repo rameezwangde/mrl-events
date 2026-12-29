@@ -167,6 +167,15 @@ export default function BookingSuccess() {
             >
               VIEW MY TICKET <ArrowRight />
             </button>
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`🎟️ *MRL Events Ticket Confirmed!*\n\n*Event:* ${activeEvent.title}\n*Date:* ${activeEvent.date} (${activeEvent.time})\n*Venue:* ${activeEvent.venue}\n*Booking ID:* ${activeBookingId}\n\n*View / Download Ticket:*\nhttps://www.mrlevents.com/ticket?id=${encodeURIComponent(activeBookingId)}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="button secondary"
+              style={{ width: '100%', padding: '14px', borderRadius: '10px', fontSize: '13px', textDecoration: 'none', justifyContent: 'center', background: '#25D366', color: '#fff', borderColor: '#25D366' }}
+            >
+              SAVE TICKET ON WHATSAPP
+            </a>
             <button 
               onClick={() => navigate('/events')}
               className="button secondary"
