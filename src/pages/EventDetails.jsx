@@ -65,7 +65,7 @@ export default function EventDetails() {
         </div>
         
         <div className="container" style={{ position: 'relative', zIndex: 10 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(240px, 320px)', gap: '40px', alignItems: 'center' }}>
+          <div className="event-hero-grid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(240px, 320px)', gap: '40px', alignItems: 'center' }}>
             <div>
               <Link to="/events" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'rgba(255,255,255,0.85)', fontSize: '12px', marginBottom: '20px', textTransform: 'uppercase', letterSpacing: '0.1em', fontWeight: '700', transition: 'color 0.25s' }}>
                 <ArrowLeft size={16} /> Back to Events
@@ -113,7 +113,7 @@ export default function EventDetails() {
       </div>
 
       {/* Content Section */}
-      <div className="container" style={{ marginTop: '50px', display: 'grid', gridTemplateColumns: '1fr 380px', gap: '50px' }}>
+      <div className="container event-content-grid" style={{ marginTop: '50px', display: 'grid', gridTemplateColumns: '1fr 380px', gap: '50px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '50px' }}>
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
@@ -181,6 +181,14 @@ export default function EventDetails() {
           </motion.div>
         </div>
       </div>
+      <style>{`
+        @media (max-width: 900px) {
+          .event-hero-grid,
+          .event-content-grid {
+            grid-template-columns: 1fr !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }

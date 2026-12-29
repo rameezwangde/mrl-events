@@ -237,6 +237,16 @@ export default function EventsPage() {
           ))}
         </div>
       </div>
+      <style>{`
+        @media (max-width: 768px) {
+          .featured-event-card {
+            grid-template-columns: 1fr !important;
+          }
+          .featured-event-card > div:last-child {
+            padding: 28px 20px !important;
+          }
+        }
+      `}</style>
     </div>
   );
 }
