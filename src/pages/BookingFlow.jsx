@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ShieldCheck, Download, Smartphone, QrCode } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
 import { useBooking } from '../context/BookingContext';
 import { dummyEvents } from './EventsPage';
 import { fetchLiveEventById } from '../lib/supabase';
@@ -19,6 +20,8 @@ export default function BookingFlow() {
   const [step, setStep] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [qrData, setQrData] = useState(null); // { qrString, transactionId, amount }
+  const [isLoadingQr, setIsLoadingQr] = useState(false);
 
   // Load event if missing or if URL eventId changed, and strip any stale tickets not in this event
   useEffect(() => {
@@ -86,6 +89,77 @@ export default function BookingFlow() {
   const isDetailsValid = customerDetails.fullName.trim() !== '' && 
                          customerDetails.email.trim() !== '' && 
                          customerDetails.mobile.trim() !== '';
+
+  // Poll PhonePe verification when Custom UPI QR is displayed
+  useEffect(() => {
+    if (!qrData?.transactionId) return;
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/phonepe-verify?id=${encodeURIComponent(qrData.transactionId)}`);
+        const data = await res.json();
+        if (data.verified && data.state === 'PAID') {
+          clearInterval(interval);
+          setBookingId(qrData.transactionId);
+          navigate(`/booking-success?bookingId=${encodeURIComponent(qrData.transactionId)}`);
+        }
+      } catch {}
+    }, 3000);
+    return () => clearInterval(interval);
+  }, [qrData, navigate, setBookingId]);
+
+  const generateCustomQr = async () => {
+    setIsLoadingQr(true);
+    setErrorMessage('');
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+    const txnId = `MRL-2027-${code}`;
+
+    try {
+      const response = await fetch('/api/phonepe-qr', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transactionId: txnId,
+          customerDetails,
+          eventId: selectedEvent.id,
+          tickets: selectedTickets.map(t => ({ id: t.id, quantity: t.quantity }))
+        })
+      });
+      const data = await response.json();
+      if (data.success && data.qrString) {
+        setQrData(data);
+        setBookingId(txnId);
+      } else {
+        setErrorMessage(data.message || 'Could not generate UPI QR. Please use PhonePe Checkout below.');
+      }
+    } catch {
+      setErrorMessage('Could not connect to payment gateway.');
+    }
+    setIsLoadingQr(false);
+  };
+
+  const downloadQrImage = () => {
+    const svg = document.getElementById('mrl-upi-qr');
+    if (!svg) return;
+    const svgData = new XMLSerializer().serializeToString(svg);
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const img = new Image();
+    img.onload = () => {
+      canvas.width = img.width + 40;
+      canvas.height = img.height + 40;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 20, 20);
+      const pngUrl = canvas.toDataURL('image/png');
+      const link = document.createElement('a');
+      link.download = `MRL-Pay-${qrData?.transactionId || 'QR'}.png`;
+      link.href = pngUrl;
+      link.click();
+    };
+    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+  };
 
   const processPayment = async () => {
     setIsProcessing(true);
@@ -346,6 +420,44 @@ export default function BookingFlow() {
                     🔒 256-bit Encrypted • PCI-DSS Certified • No card or UPI PIN is ever collected on this website.
                   </p>
                 </div>
+
+                {qrData && (
+                  <div style={{ background: '#fff', borderRadius: '14px', padding: '24px', marginBottom: '24px', border: '1.5px solid var(--border-medium)', textAlign: 'center' }}>
+                    <p style={{ fontSize: '12px', fontWeight: '800', letterSpacing: '0.08em', color: 'var(--charcoal)', marginBottom: '16px', textTransform: 'uppercase' }}>
+                      Scan QR or Tap a UPI App to Pay ₹{qrData.amount}
+                    </p>
+                    <div style={{ display: 'inline-block', padding: '12px', background: '#fff', borderRadius: '12px', border: '1px solid var(--border-light)', marginBottom: '16px' }}>
+                      <QRCodeSVG id="mrl-upi-qr" value={qrData.qrString} size={180} level="M" />
+                    </div>
+                    <div style={{ marginBottom: '16px' }}>
+                      <button type="button" onClick={downloadQrImage} className="button secondary" style={{ padding: '10px 18px', fontSize: '12px', borderRadius: '8px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                        <Download size={14} /> Download QR Code
+                      </button>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: '10px', marginBottom: '12px' }}>
+                      <a href={qrData.qrString.replace(/^upi:\/\//, 'tez://upi/')} className="button secondary" style={{ padding: '10px', fontSize: '12px', borderRadius: '8px', textDecoration: 'none', justifyContent: 'center' }}>Google Pay</a>
+                      <a href={qrData.qrString.replace(/^upi:\/\//, 'phonepe://')} className="button secondary" style={{ padding: '10px', fontSize: '12px', borderRadius: '8px', textDecoration: 'none', justifyContent: 'center' }}>PhonePe</a>
+                      <a href={qrData.qrString.replace(/^upi:\/\//, 'paytmmp://')} className="button secondary" style={{ padding: '10px', fontSize: '12px', borderRadius: '8px', textDecoration: 'none', justifyContent: 'center' }}>Paytm</a>
+                      <a href={qrData.qrString} className="button primary" style={{ padding: '10px', fontSize: '12px', borderRadius: '8px', textDecoration: 'none', justifyContent: 'center' }}>Default UPI App</a>
+                    </div>
+                    <p style={{ fontSize: '11px', color: 'var(--charcoal-muted)', margin: 0 }}>
+                      Waiting for payment confirmation... This page will update automatically once paid.
+                    </p>
+                  </div>
+                )}
+
+                {!qrData && (
+                  <button
+                    type="button"
+                    onClick={generateCustomQr}
+                    disabled={isLoadingQr || isProcessing}
+                    className="button secondary"
+                    style={{ width: '100%', padding: '14px', fontSize: '13px', borderRadius: '10px', marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                  >
+                    <QrCode size={16} />
+                    {isLoadingQr ? 'GENERATING UPI QR...' : `PAY VIA UPI QR / GPAY / PHONEPE / PAYTM (₹${totalAmount})`}
+                  </button>
+                )}
 
                 <button 
                   onClick={processPayment}
