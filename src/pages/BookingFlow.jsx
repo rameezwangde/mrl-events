@@ -446,19 +446,6 @@ export default function BookingFlow() {
                   </div>
                 )}
 
-                {!qrData && (
-                  <button
-                    type="button"
-                    onClick={generateCustomQr}
-                    disabled={isLoadingQr || isProcessing}
-                    className="button secondary"
-                    style={{ width: '100%', padding: '14px', fontSize: '13px', borderRadius: '10px', marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-                  >
-                    <QrCode size={16} />
-                    {isLoadingQr ? 'GENERATING UPI QR...' : `PAY VIA UPI QR / GPAY / PHONEPE / PAYTM (₹${totalAmount})`}
-                  </button>
-                )}
-
                 <button 
                   onClick={processPayment}
                   disabled={isProcessing}
