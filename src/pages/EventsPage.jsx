@@ -82,6 +82,7 @@ export default function EventsPage() {
       <div className="container">
         {/* Featured Event — Large Card */}
         <motion.div
+          className="featured-event-card"
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
