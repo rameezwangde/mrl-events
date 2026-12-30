@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useBooking } from '../context/BookingContext';
@@ -6,6 +6,7 @@ import { dummyEvents } from './EventsPage';
 import { fetchLiveEventById } from '../lib/supabase';
 import { ArrowLeft, ArrowRight, Download, ShieldAlert } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { toPng } from 'html-to-image';
 
 export default function DigitalTicket() {
   const navigate = useNavigate();
@@ -16,6 +17,7 @@ export default function DigitalTicket() {
   const [currentTicketIndex, setCurrentTicketIndex] = useState(0);
   const [showToast, setShowToast] = useState(false);
   const [ticketStatus, setTicketStatus] = useState('verifying'); // 'verifying', 'valid', 'invalid'
+  const ticketRef = useRef(null);
 
   const activeBookingId = queryId || bookingId;
 
@@ -112,10 +114,19 @@ export default function DigitalTicket() {
     );
   }
 
-  const handleDownload = () => {
-    window.print();
-    setShowToast(true);
-    setTimeout(() => setShowToast(false), 3000);
+  const handleDownload = async () => {
+    if (!ticketRef.current) return;
+    try {
+      const dataUrl = await toPng(ticketRef.current, { pixelRatio: 2, cacheBust: true });
+      const link = document.createElement('a');
+      link.download = `MRL-Ticket-${activeBookingId || 'Pass'}.png`;
+      link.href = dataUrl;
+      link.click();
+      setShowToast(true);
+      setTimeout(() => setShowToast(false), 3000);
+    } catch {
+      window.print();
+    }
   };
 
   const currentTicket = allTickets[currentTicketIndex];
