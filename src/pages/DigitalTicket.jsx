@@ -161,7 +161,7 @@ export default function DigitalTicket() {
         </div>
 
         {/* Ticket Container */}
-        <div style={{ position: 'relative' }}>
+        <div ref={ticketRef} style={{ position: 'relative' }}>
           <AnimatePresence mode="wait">
             <motion.div
               key={currentTicketIndex}
