@@ -27,10 +27,12 @@ export async function sendTicketConfirmationEmail({
     <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; background: #F2E8DC; padding: 28px 16px; color: #1D1D1D;">
       <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,0.08); border: 1px solid #E5DDD3;">
         <!-- Red Brand Header -->
-        <div style="background: #B7192E; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center;">
-          <span style="color: #FFFFFF; font-weight: 900; font-size: 16px; letter-spacing: 1px;">MRL EVENTS</span>
-          <span style="color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">DIGITAL PASS</span>
-        </div>
+        <table style="width: 100%; background: #B7192E; border-collapse: collapse;">
+          <tr>
+            <td style="padding: 16px 24px; text-align: left; color: #FFFFFF; font-weight: 900; font-size: 16px; letter-spacing: 1px;">MRL EVENTS</td>
+            <td style="padding: 16px 24px; text-align: right; color: rgba(255,255,255,0.85); font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">DIGITAL PASS</td>
+          </tr>
+        </table>
 
         <!-- Event Poster -->
         <div style="background: #0A0A0A; text-align: center;">
